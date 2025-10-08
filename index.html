@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Progress Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #fdbb2d;
+            padding-bottom: 10px;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .metric {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .metric.mit {
+            border-left-color: #b21f1f;
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .highlight {
+            background: linear-gradient(90deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            border-left: 5px solid #fdbb2d;
+        }
+        
+        .highlight h3 {
+            color: #b21f1f;
+            margin-bottom: 10px;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-card h2 {
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #fdbb2d;
+            padding-bottom: 10px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .badge-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .badge {
+            text-align: center;
+            margin: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            width: 120px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .badge-bronze {
+            border-top: 4px solid #cd7f32;
+        }
+        
+        .badge-silver {
+            border-top: 4px solid #c0c0c0;
+        }
+        
+        .badge-gold {
+            border-top: 4px solid #ffd700;
+        }
+        
+        .badge-diamond {
+            border-top: 4px solid #b9f2ff;
+        }
+        
+        .badge-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 5px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            border-radius: 5px;
+        }
+        
+        .progress-ps {
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f);
+            width: 65%;
+        }
+        
+        .progress-roadmap {
+            background: linear-gradient(90deg, #b21f1f, #fdbb2d);
+            width: 80%;
+        }
+        
+        .college-comparison {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .college-section {
+            flex: 1;
+            padding: 15px;
+        }
+        
+        .college-title {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        
+        .mit-title {
+            background-color: rgba(178, 31, 31, 0.1);
+            color: #b21f1f;
+        }
+        
+        .klu-title {
+            background-color: rgba(26, 42, 108, 0.1);
+            color: #1a2a6c;
+        }
+        
+        .completion-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .completion-label {
+            font-weight: 500;
+        }
+        
+        .completion-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .comparison-bar {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-mit {
+            background: linear-gradient(90deg, #b21f1f, #fdbb2d);
+            height: 100%;
+            border-radius: 10px;
+        }
+        
+        .bar-klu {
+            background: linear-gradient(90deg, #1a2a6c, #4a6fc9);
+            height: 100%;
+            border-radius: 10px;
+        }
+        
+        .bar-label {
+            position: absolute;
+            top: 0;
+            left: 10px;
+            color: white;
+            font-weight: 500;
+            line-height: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .college-comparison {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Progress Dashboard</h1>
+            <p class="subtitle">Tracking Growth and Platform Impact | MITWPU vs KLU Comparison</p>
+        </header>
+        
+        <div class="highlight">
+            <h3>Key Insight</h3>
+            <p>MITWPU students show exceptional depth of learning. A significantly higher proportion of active students are achieving Silver and Gold tiers in problem-solving, indicating a strong commitment to mastering complex problems.</p>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2>Engagement & Consistency</h2>
+                <p>Daily Activity Badges show student dedication and consistent learning habits.</p>
+                
+                <div class="college-comparison">
+                    <div class="college-section">
+                        <div class="college-title mit-title">MITWPU</div>
+                        <div class="badge-container">
+                            <div class="badge badge-bronze">
+                                <div class="metric-label">Bronze (5+ days)</div>
+                                <div class="badge-value">144</div>
+                            </div>
+                            <div class="badge badge-silver">
+                                <div class="metric-label">Silver (25+ days)</div>
+                                <div class="badge-value">16</div>
+                            </div>
+                            <div class="badge badge-gold">
+                                <div class="metric-label">Gold (50+ days)</div>
+                                <div class="badge-value">3</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="college-section">
+                        <div class="college-title klu-title">KLU</div>
+                        <div class="badge-container">
+                            <div class="badge badge-bronze">
+                                <div class="metric-label">Bronze (5+ days)</div>
+                                <div class="badge-value">1,389</div>
+                            </div>
+                            <div class="badge badge-silver">
+                                <div class="metric-label">Silver (25+ days)</div>
+                                <div class="badge-value">408</div>
+                            </div>
+                            <div class="badge badge-gold">
+                                <div class="metric-label">Gold (50+ days)</div>
+                                <div class="badge-value">257</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Skill Development</h2>
+                <p>Problem Solver Badges measure coding proficiency through problem volume and difficulty.</p>
+                
+                <div class="college-comparison">
+                    <div class="college-section">
+                        <div class="college-title mit-title">MITWPU</div>
+                        <div class="badge-container">
+                            <div class="badge badge-bronze">
+                                <div class="metric-label">Bronze (50+)</div>
+                                <div class="badge-value">510</div>
+                            </div>
+                            <div class="badge badge-silver">
+                                <div class="metric-label">Silver (250+)</div>
+                                <div class="badge-value">441</div>
+                            </div>
+                            <div class="badge badge-gold">
+                                <div class="metric-label">Gold (500+)</div>
+                                <div class="badge-value">176</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="college-section">
+                        <div class="college-title klu-title">KLU</div>
+                        <div class="badge-container">
+                            <div class="badge badge-bronze">
+                                <div class="metric-label">Bronze (50+)</div>
+                                <div class="badge-value">4,459</div>
+                            </div>
+                            <div class="badge badge-silver">
+                                <div class="metric-label">Silver (250+)</div>
+                                <div class="badge-value">1,897</div>
+                            </div>
+                            <div class="badge badge-gold">
+                                <div class="metric-label">Gold (500+)</div>
+                                <div class="badge-value">337</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Course Completion Comparison</h2>
+                <p>Average completion rates across courses and colleges.</p>
+                
+                <div class="completion-metric">
+                    <div class="completion-label">Problem Solving Course</div>
+                    <div class="completion-value">65%</div>
+                </div>
+                <div class="comparison-bar">
+                    <div class="bar-mit" style="width: 65%">
+                        <div class="bar-label">MITWPU</div>
+                    </div>
+                </div>
+                <div class="comparison-bar">
+                    <div class="bar-klu" style="width: 58%">
+                        <div class="bar-label">KLU</div>
+                    </div>
+                </div>
+                
+                <div class="completion-metric">
+                    <div class="completion-label">3-Star Roadmap Course</div>
+                    <div class="completion-value">80%</div>
+                </div>
+                <div class="comparison-bar">
+                    <div class="bar-mit" style="width: 80%">
+                        <div class="bar-label">MITWPU</div>
+                    </div>
+                </div>
+                <div class="comparison-bar">
+                    <div class="bar-klu" style="width: 73%">
+                        <div class="bar-label">KLU</div>
+                    </div>
+                </div>
+                
+                <div class="highlight" style="margin-top: 20px; padding: 15px;">
+                    <h3>Progress Insight</h3>
+                    <p>MITWPU students show higher completion rates in both courses, with a particularly strong performance in the advanced 3-Star Roadmap course.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Performance Metrics</h2>
+                
+                <div class="metric mit">
+                    <div class="metric-label">Avg. Difficulty Rating (Solved)</div>
+                    <div class="metric-value">772.7</div>
+                    <div class="metric-label">MITWPU Combined Average</div>
+                </div>
+                
+                <div class="metric">
+                    <div class="metric-label">KLU Avg. Difficulty Rating</div>
+                    <div class="metric-value">795.5</div>
+                    <div class="metric-label">Combined Average</div>
+                </div>
+                
+                <div class="metric mit">
+                    <div class="metric-label">Avg. Problems Solved Per User</div>
+                    <div class="metric-value">427</div>
+                    <div class="metric-label">MITWPU</div>
+                </div>
+                
+                <div class="metric">
+                    <div class="metric-label">KLU Avg. Problems Solved</div>
+                    <div class="metric-value">237</div>
+                    <div class="metric-label">Per User</div>
+                </div>
+                
+                <div class="metric mit">
+                    <div class="metric-label">Skill Test Score</div>
+                    <div class="metric-value">76%</div>
+                    <div class="metric-label">MITWPU Average</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-card">
+                <h2>Course Completion Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="completionChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2>Badge Achievement Comparison</h2>
+                <div class="chart-container">
+                    <canvas id="badgeChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Data Source: CodeChef Platform Analytics | Report Generated: October 2023</p>
+            <p>© 2023 Student Progress Dashboard</p>
+        </div>
+    </div>
+
+    <script>
+        // Course Completion Chart
+        const completionCtx = document.getElementById('completionChart').getContext('2d');
+        const completionChart = new Chart(completionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['>90%', '70-90%', '50-70%', '25-50%', '10-25%', '<10%'],
+                datasets: [
+                    {
+                        label: 'MITWPU Problem Solving',
+                        data: [360, 58, 55, 24, 9, 21],
+                        backgroundColor: 'rgba(178, 31, 31, 0.7)',
+                        borderColor: 'rgba(178, 31, 31, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'MITWPU 3-Star Roadmap',
+                        data: [40, 48, 238, 34, 22, 34],
+                        backgroundColor: 'rgba(253, 187, 45, 0.7)',
+                        borderColor: 'rgba(253, 187, 45, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'KLU Problem Solving',
+                        data: [91, 384, 493, 568, 414, 458],
+                        backgroundColor: 'rgba(26, 42, 108, 0.7)',
+                        borderColor: 'rgba(26, 42, 108, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'KLU 3-Star Roadmap',
+                        data: [23, 14, 33, 233, 825, 1434],
+                        backgroundColor: 'rgba(74, 111, 201, 0.7)',
+                        borderColor: 'rgba(74, 111, 201, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Students'
+                        }
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Student Progress Across Courses',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+        
+        // Badge Achievement Chart
+        const badgeCtx = document.getElementById('badgeChart').getContext('2d');
+        const badgeChart = new Chart(badgeCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Bronze (50+)', 'Silver (250+)', 'Gold (500+)'],
+                datasets: [
+                    {
+                        label: 'MITWPU (% of Active Users)',
+                        data: [100, 86.5, 34.5],
+                        backgroundColor: 'rgba(178, 31, 31, 0.2)',
+                        borderColor: 'rgba(178, 31, 31, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(178, 31, 31, 1)'
+                    },
+                    {
+                        label: 'KLU (% of Active Users)',
+                        data: [100, 42.5, 7.6],
+                        backgroundColor: 'rgba(26, 42, 108, 0.2)',
+                        borderColor: 'rgba(26, 42, 108, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(26, 42, 108, 1)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Problem Solver Badge Achievement Rate',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
